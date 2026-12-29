@@ -1,6 +1,6 @@
 
 // ===== EDIT YOUR STORE DETAILS HERE =====
-const STORE = { name: "Fresh Basket Grocery", whatsapp: "923000000000", info: "Your shop address here. Open daily, 8am to 11pm." };
+const STORE = { name: "Fresh Basket Grocery", whatsapp: "923322249188", info: "Your shop address here. Open daily, 8am to 11pm." };
 // [picture, name, pack size, price in Rs, category]
 const ITEMS = [
  ["🌾","Wheat atta","5 kg",750,"Staples"],["🍚","Basmati rice","1 kg",380,"Staples"],["🫘","Daal chana","1 kg",320,"Staples"],["🛢️","Cooking oil","1 litre",560,"Staples"],
