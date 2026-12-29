@@ -1,123 +1,47 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Fresh Basket Grocery</title>
-<meta name="claude:search" content="An online grocery store page where shoppers browse items by category, search, add them to a basket and send the order on WhatsApp. Green and yellow shop-shelf look with price tags.">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#fff;--ink:#14251b;--green:#0f5c36;--yellow:#ffc82c;--red:#c8321e;--soft:#eef5ee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a14;--ink:#eaf3ec;--soft:#1a2a20;--red:#ff7a66;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f1a14;--ink:#eaf3ec;--soft:#1a2a20;--red:#ff7a66;color-scheme:dark}
-*{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--ink);font:400 17px/1.5 "Bricolage Grotesque",system-ui,sans-serif;padding-bottom:90px}
-header,main,footer{padding:20px max(18px,calc(50% - 520px))}
-header{background:var(--green);color:#fff;padding-block:28px 44px}
-.name{font-weight:800;font-size:20px}
-h1{font-size:clamp(44px,9vw,96px);line-height:.95;font-weight:800;margin:28px 0 14px;max-width:11em}
-input,textarea{font:inherit;width:100%;padding:13px 16px;border:2px solid var(--green);border-radius:8px;background:var(--bg);color:var(--ink)}
-header input{max-width:460px;margin-top:22px;border-color:var(--yellow)}
-button,.wa{font:600 16px "Bricolage Grotesque",system-ui,sans-serif;cursor:pointer;border:0;border-radius:8px;padding:11px 16px;background:var(--green);color:#fff;text-decoration:none}
-:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
-.cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
-.cats button{background:var(--soft);color:var(--ink)}
-.cats button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-ul{list-style:none;padding:0}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 16px}
-#grid li{display:flex;flex-direction:column;gap:8px}
-.pic{font-size:64px;text-align:center;background:var(--soft);padding:18px 0;border-bottom:6px solid var(--green)}
-.tag{align-self:flex-start;background:var(--yellow);color:#14251b;font-weight:800;font-size:22px;padding:2px 12px;margin-top:-20px;transform:rotate(-2deg)}
-#grid button{margin-top:auto}
-h2{font-size:34px;margin:28px 0 10px}
-#lines li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--soft)}
-#lines span{flex:1}
-#lines button{width:40px;height:40px;padding:0}
-form{display:grid;gap:10px;max-width:460px;margin-top:16px}
-#msg{color:var(--red);font-weight:600}
-#bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--yellow);color:#14251b;font-weight:800;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px))}
-#bar a{background:var(--green);color:#fff;padding:11px 18px;border-radius:8px;text-decoration:none}
-footer{background:var(--soft);margin-top:32px}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fresh Basket Grocery</title>
+  <meta name="claude:search"
+    content="An online grocery store page where shoppers browse items by category, search, add them to a basket and send the order on WhatsApp. Green and yellow shop-shelf look with price tags.">
+    <link rel="stylesheet" href="style.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap"
+    rel="stylesheet">
+    
 </head>
+
 <body>
-<header>
-  <div class="name" data-name></div>
-  <h1>Your daily grocery, delivered home.</h1>
-  <p>Pick your items and send the order on WhatsApp. Pay cash on delivery.</p>
-  <input id="q" type="search" placeholder="Search atta, milk, onions…" aria-label="Search products">
-</header>
-<main>
-  <div class="cats" id="cats"></div>
-  <ul id="grid"></ul>
-  <section id="basket">
-    <h2>Your basket</h2>
-    <ul id="lines"></ul>
-    <form id="order" novalidate>
-      <input id="who" placeholder="Your name" aria-label="Your name" autocomplete="name">
-      <textarea id="addr" rows="3" placeholder="Delivery address" aria-label="Delivery address"></textarea>
-      <p id="msg" role="alert"></p>
-      <button>Send order on WhatsApp</button>
-      <a id="fallback" hidden target="_blank" rel="noopener">Open WhatsApp to send your order</a>
-    </form>
-  </section>
-</main>
-<footer>
-  <h2 data-name></h2>
-  <p id="info"></p>
-</footer>
-<div id="bar"><span id="total"></span><a href="#basket">View basket</a></div>
-<script>
-// ===== EDIT YOUR STORE DETAILS HERE =====
-const STORE = { name: "Fresh Basket Grocery", whatsapp: "923000000000", info: "Your shop address here. Open daily, 8am to 11pm." };
-// [picture, name, pack size, price in Rs, category]
-const ITEMS = [
- ["🌾","Wheat atta","5 kg",750,"Staples"],["🍚","Basmati rice","1 kg",380,"Staples"],["🫘","Daal chana","1 kg",320,"Staples"],["🛢️","Cooking oil","1 litre",560,"Staples"],
- ["🥛","Fresh milk","1 litre",220,"Dairy"],["🥚","Eggs","1 dozen",330,"Dairy"],
- ["🧅","Onions","1 kg",120,"Fruit and veg"],["🍅","Tomatoes","1 kg",150,"Fruit and veg"],["🥔","Potatoes","1 kg",90,"Fruit and veg"],["🍌","Bananas","1 dozen",180,"Fruit and veg"],
- ["🍵","Tea","450 g",900,"Drinks and snacks"],["🍪","Biscuits","family pack",150,"Drinks and snacks"]
-];
-// ========================================
-const $ = s => document.querySelector(s);
-let cat = "All", cart = {};
-try { cart = JSON.parse(localStorage.getItem("cart")) || {}; } catch (e) {}
-const rs = n => "Rs " + n.toLocaleString("en-PK");
-const sum = () => Object.entries(cart).reduce((t, [i, q]) => t + ITEMS[i][3] * q, 0);
-function grid() {
-  const q = $("#q").value.trim().toLowerCase();
-  $("#grid").innerHTML = ITEMS.map((p, i) => (cat === "All" || p[4] === cat) && p[1].toLowerCase().includes(q) ?
-    `<li><div class="pic" aria-hidden="true">${p[0]}</div><div class="tag">${rs(p[3])}</div><div><b>${p[1]}</b><br>${p[2]}</div><button data-add="${i}">Add to basket</button></li>` : "").join("") || "<li>No items found. Try another word.</li>";
-}
-function basket() {
-  const e = Object.entries(cart);
-  $("#lines").innerHTML = e.map(([i, q]) => `<li><span>${ITEMS[i][1]} × ${q}</span><b>${rs(ITEMS[i][3] * q)}</b><button data-less="${i}" aria-label="Remove one">−</button><button data-add="${i}" aria-label="Add one">+</button></li>`).join("") || "<li>Your basket is empty. Add an item above.</li>";
-  $("#total").textContent = `${e.reduce((t, x) => t + x[1], 0)} items, ${rs(sum())}`;
-  $("#fallback").hidden = true;
-  try { localStorage.setItem("cart", JSON.stringify(cart)); } catch (e) {}
-}
-document.querySelectorAll("[data-name]").forEach(el => el.textContent = STORE.name);
-$("#info").textContent = STORE.info;
-$("#cats").innerHTML = ["All", ...new Set(ITEMS.map(p => p[4]))].map(c => `<button data-cat="${c}" aria-pressed="${c === cat}">${c}</button>`).join("");
-document.addEventListener("click", ev => {
-  const d = ev.target.dataset;
-  if (d.add) { cart[d.add] = (cart[d.add] || 0) + 1; basket(); }
-  if (d.less) { if (--cart[d.less] < 1) delete cart[d.less]; basket(); }
-  if (d.cat) { cat = d.cat; document.querySelectorAll("[data-cat]").forEach(b => b.setAttribute("aria-pressed", b.dataset.cat === cat)); grid(); }
-});
-$("#q").addEventListener("input", grid);
-$("#order").addEventListener("submit", ev => {
-  ev.preventDefault();
-  const who = $("#who").value.trim(), addr = $("#addr").value.trim();
-  const bad = !Object.keys(cart).length ? "Add at least one item first." : !who || !addr ? "Enter your name and delivery address." : "";
-  $("#msg").textContent = bad;
-  if (bad) return;
-  const text = `New order\n${Object.entries(cart).map(([i, q]) => `${q} x ${ITEMS[i][1]} (${ITEMS[i][2]})`).join("\n")}\nTotal: ${rs(sum())}\nName: ${who}\nAddress: ${addr}`;
-  const a = $("#fallback");
-  a.href = `https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(text)}`;
-  a.hidden = false;
-  a.click();
-});
-grid(); basket();
-</script>
+  <header>
+    <div class="name" data-name></div>
+    <h1>Your daily grocery, delivered home.</h1>
+    <p>Pick your items and send the order on WhatsApp. Pay cash on delivery.</p>
+    <input id="q" type="search" placeholder="Search atta, milk, onions…" aria-label="Search products">
+  </header>
+  <main>
+    <div class="cats" id="cats"></div>
+    <ul id="grid"></ul>
+    <section id="basket">
+      <h2>Your basket</h2>
+      <ul id="lines"></ul>
+      <form id="order" novalidate>
+        <input id="who" placeholder="Your name" aria-label="Your name" autocomplete="name">
+        <textarea id="addr" rows="3" placeholder="Delivery address" aria-label="Delivery address"></textarea>
+        <p id="msg" role="alert"></p>
+        <button>Send order on WhatsApp</button>
+        <a id="fallback" hidden target="_blank" rel="noopener">Open WhatsApp to send your order</a>
+      </form>
+    </section>
+  </main>
+  <footer>
+    <h2 data-name></h2>
+    <p id="info"></p>
+  </footer>
+  <div id="bar"><span id="total"></span><a href="#basket">View basket</a></div>
+  <script src="app.js"></script>
 </body>
+
 </html>
